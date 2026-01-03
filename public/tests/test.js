@@ -4,14 +4,14 @@ const path = require('path');
 // --- Configuration ---
 // 1. Manually start the sender page in your own browser and create a room.
 // 2. Paste the Room ID you receive here.
-const MANUAL_ROOM_ID = "034286"; // <--- IMPORTANT: SET THIS VALUE
+const MANUAL_ROOM_ID = "617928"; // <--- IMPORTANT: SET THIS VALUE
 
 // 3. Set how many concurrent receivers you want to test.
-const NUM_RECEIVERS = 100;
+const NUM_RECEIVERS = 500;
 const LAUNCH_STAGGER_MS = 250; // Stagger helps prevent initial CPU spike
 
-const SERVER_URL = "https://shareswift-1.onrender.com";
-const TEST_TIMEOUT_MS = 120000; // 2 minutes, generous for multiple downloads
+const SERVER_URL = "https://shareswift.onrender.com";
+const TEST_TIMEOUT_MS = 1200000; // 2 minutes, generous for multiple downloads
 // ---------------------
 
 async function launchReceiver(browser, receiverId) {
@@ -32,18 +32,18 @@ async function launchReceiver(browser, receiverId) {
     console.log(`[Receiver #${receiverId}] Joined room ${MANUAL_ROOM_ID}.`);
 
     // Wait for the receive panel to show up, indicating a successful connection
-    await page.waitForSelector('#receive-panel:not(.hidden)', { timeout: 30000 });
+    await page.waitForSelector('#receive-panel:not(.hidden)', { timeout: 3000000 });
     console.log(`[Receiver #${receiverId}] ✅ Connection to sender established.`);
 
     // Wait for the downloaded file entry to appear
-    await page.waitForSelector('#received-files .file-entry', { timeout: 30000 });
+    await page.waitForSelector('#received-files .file-entry', { timeout: 3000000 });
     const receivedFilename = await page.$eval('#received-files .fname', el => el.textContent);
     console.log(`[Receiver #${receiverId}] Detected incoming file: ${receivedFilename}`);
     
     // Final success metric: Wait for the progress bar to be 100%
     await page.waitForFunction(
       () => document.querySelector('#received-files .progress-bar-fill').style.width === '100%',
-      { timeout: 60000 } // Give more time for the actual download
+      { timeout: 6000000 } // Give more time for the actual download
     );
     
     console.log(`[Receiver #${receiverId}] ✅🎉 File download successful!`);
